@@ -1,0 +1,114 @@
+---
+title: "Econ 396 Final Project"
+author: "Everton Bygrave Jr"
+date: "2026-06-08"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=TRUE)
+
+library(tidyverse)
+library(lubridate)
+library(scales)
+library(readxl)
+```
+
+# Objective
+
+This project examines whether gasoline prices influence electric vehicle adoption in the United States.
+
+# Import Data
+
+```{r}
+gas <- read.csv("gas_prices.csv")
+
+ev <- read_excel("ev_sales.xlsx")
+
+head(gas)
+
+head(ev)
+```
+
+# Data Cleaning
+
+```{r}
+colnames(gas)
+
+colnames(ev)
+```
+
+# Visualization 1
+
+```{r}
+ev <- read_excel("ev_sales.xlsx", sheet = "1-19", skip = 1)
+
+ev_clean <- ev |>
+  filter(`...1` == "Electric") |>
+  mutate(across(-`...1`, as.character)) |>
+  pivot_longer(
+    cols = -`...1`,
+    names_to = "year",
+    values_to = "ev_sales"
+  )
+
+ev_clean$year <- as.numeric(gsub("\\(R\\) ", "", ev_clean$year))
+ev_clean$ev_sales <- as.numeric(ev_clean$ev_sales)
+
+ggplot(ev_clean, aes(x = year, y = ev_sales)) +
+  geom_line() +
+  labs(
+    title = "US Electric Vehicle Sales Over Time",
+    x = "Year",
+    y = "EV Sales"
+  ) +
+  theme_minimal()
+```
+
+# Visualization 2
+
+```{r}
+gas <- read.csv("gas_prices.csv", skip = 4)
+
+ggplot(
+  gas,
+  aes(
+    x = Month,
+    y = U.S..Regular.Reformulated.Retail.Gasoline.Prices..Dollars.per.Gallon
+  )
+) +
+  geom_line(group = 1) +
+  labs(
+    title = "US Gas Prices Over Time",
+    x = "Month",
+    y = "Gas Price ($)"
+  ) +
+  theme_minimal()
+```
+
+# Workflow and Data Description
+
+The goal of this project was to explore whether gasoline prices may influence electric vehicle adoption in the United States.
+
+To complete this project, I imported two datasets into R. One dataset contained U.S. gasoline prices over time and the second dataset contained electric vehicle sales data. After importing the files, I cleaned and organized the data so the data could be used for analysis and visualization.
+
+The main variables included month, gas price, year, and EV sales. The data was not completely tidy at first because some values were stored in a wide format and there were extra rows that were not part of the analysis. To fix this, I cleaned the files, removed unnecessary rows, and reorganized the EV data into a format that was easier to work with.
+
+I also checked for missing values and removed rows that were not useful for the analysis.
+
+# Analysis
+
+The first visualization showed that electric vehicle sales increased over time, especially in more recent years. This suggests EV adoption has become much stronger in the United States.
+
+The second visualization showed that gas prices changed over time and moved up and down rather than following one steady trend.
+
+Comparing both graphs suggests gasoline prices may influence interest in electric vehicles, but gasoline prices alone likely do not explain all of the growth.
+
+# Reflection and Conclusion
+
+This project helped me practice importing data, cleaning datasets, creating graphs, and understanding how to organize data for analysis in R.
+
+The most difficult part was getting the files and formatting to work correctly, but I was able to complete the project and create visualizations that helped answer my research question.
+
+Overall, this project showed that EV adoption has increased significantly over time and that data visualization can help explain patterns in economic data.
+
